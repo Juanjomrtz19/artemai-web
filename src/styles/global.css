@@ -134,18 +134,20 @@ summary,
   transform-origin: left;
   transform: scaleX(0);
   opacity: 0;
-  transition: transform 420ms cubic-bezier(.25,.7,.25,1), opacity 260ms ease;
+  transition:
+    transform 420ms cubic-bezier(0.25, 0.7, 0.25, 1),
+    opacity 260ms ease;
 }
 .mobile nav a:not(.btn)::before {
   inset-inline: 12px;
 }
-.bar nav a:not(.btn):is(:hover,:focus-visible,[aria-current="page"]),
-.filters button:is(:hover,:focus-visible,[aria-pressed="true"]) {
+.bar nav a:not(.btn):is(:hover, :focus-visible, [aria-current="page"]),
+.filters button:is(:hover, :focus-visible, [aria-pressed="true"]) {
   color: var(--color-primary);
 }
-.bar nav a:not(.btn):is(:hover,:focus-visible,[aria-current="page"])::before,
-.filters button:is(:hover,:focus-visible,[aria-pressed="true"])::before,
-.link:is(:hover,:focus-visible)::before {
+.bar nav a:not(.btn):is(:hover, :focus-visible, [aria-current="page"])::before,
+.filters button:is(:hover, :focus-visible, [aria-pressed="true"])::before,
+.link:is(:hover, :focus-visible)::before {
   transform: scaleX(1);
   opacity: 1;
 }
@@ -270,9 +272,9 @@ details a:not(.btn) {
   background-size: 0% 100%;
   background-repeat: no-repeat;
   text-align: center;
-  transition: background-size 480ms cubic-bezier(.22,.68,.26,1);
+  transition: background-size 480ms cubic-bezier(0.22, 0.68, 0.26, 1);
 }
-.btn:is(:hover,:focus-visible) {
+.btn:is(:hover, :focus-visible) {
   background-size: 100% 100%;
 }
 .gold {
@@ -292,9 +294,9 @@ details a:not(.btn) {
 .arrow::after {
   content: "→";
   font: 400 21px/1 sans-serif;
-  transition: transform 400ms cubic-bezier(.22,.68,.26,1);
+  transition: transform 400ms cubic-bezier(0.22, 0.68, 0.26, 1);
 }
-.arrow:is(:hover,:focus-visible)::after {
+.arrow:is(:hover, :focus-visible)::after {
   transform: translateX(4px);
 }
 .link,
@@ -305,7 +307,7 @@ details a:not(.btn) {
 .card .cardfoot {
   transition: background-color 350ms ease;
 }
-.card .cardfoot:is(:hover,:focus-visible) {
+.card .cardfoot:is(:hover, :focus-visible) {
   background-color: #e6e2df;
 }
 footer a {
@@ -425,7 +427,12 @@ thead {
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  mask-image: linear-gradient(to top, black 0, black clamp(8rem, 32vw, 13rem), transparent clamp(14rem, 55vw, 23rem));
+  mask-image: linear-gradient(
+    to top,
+    black 0,
+    black clamp(8rem, 32vw, 13rem),
+    transparent clamp(14rem, 55vw, 23rem)
+  );
 }
 @media (min-width: 768px) {
   .hero {
@@ -438,7 +445,12 @@ thead {
   }
   .hero-photo {
     width: 70%;
-    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 12%) 25%, black 53%);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 12%) 25%,
+      black 53%
+    );
   }
 }
 .split {
@@ -602,9 +614,9 @@ footer a {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
 }
-
-

@@ -27,7 +27,8 @@ export const samples = palette.map((name) => {
     .toLowerCase()
     .replaceAll(" ", "-");
   const base = "/materiales/" + id;
-  const path = base + (existsSync("public" + base + ".webp") ? ".webp" : ".jpg");
+  const path =
+    base + (existsSync("public" + base + ".webp") ? ".webp" : ".jpg");
   return { name, id, src: existsSync("public" + path) ? path : null };
 });
 export const archive = {

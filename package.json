@@ -10,7 +10,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "format:check": "prettier --check src tests .github/workflows playwright.config.ts astro.config.mjs amplify.yml package.json",
+    "test:site": "playwright test",
+    "ci": "npm run format:check && npm run check && npm run build && npm run test:site"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -22,6 +25,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.20.8",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",

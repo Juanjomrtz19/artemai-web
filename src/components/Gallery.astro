@@ -1,0 +1,50 @@
+---
+import { projects } from "../data/projects";
+import { messages } from "../i18n/messages";
+import { pathFor, type Locale } from "../i18n/site";
+import Media from "./Media.astro";
+interface Props {
+  lang: Locale;
+  featured?: boolean;
+}
+const { lang, featured } = Astro.props;
+const t = messages[lang];
+---
+
+<div class="cards">
+  {projects.slice(0, featured ? 3 : projects.length).map((project, i) => {
+    const p = project[lang];
+    return (
+      <article class="card">
+        {project.photo ? (
+          <img
+            class="w-full aspect-[4/3] object-cover"
+            width="716"
+            height="535"
+            loading={featured || i > 2 ? "lazy" : "eager"}
+            src={"/proyectos/" + project.photo + ".webp"}
+            alt={p.title}
+          />
+        ) : (
+          <Media {lang} />
+        )}
+        <div class="pad">
+          <span class="label">{p.type}</span>
+          {featured ? (
+            <h3>{p.title}</h3>
+          ) : (
+            <h2 class="text-[1.75rem]">{p.title}</h2>
+          )}
+          <p>{p.intro}</p>
+        </div>
+        <a
+          class="cardfoot arrow"
+          href={pathFor(lang, "projects", p.slug)}
+          aria-label={t.more + " · " + p.title}
+        >
+          {t.more}
+        </a>
+      </article>
+    );
+  })}
+</div>

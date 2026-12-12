@@ -1,0 +1,100 @@
+---
+import { messages } from "../i18n/messages";
+import { pathFor, type Locale } from "../i18n/site";
+import { finishes } from "../data/materials";
+import { archive, samples } from "../data/archive";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = messages[lang];
+const history = archive[lang];
+const contact = (id: string) => pathFor(lang, "contact") + "?material=" + id;
+---
+
+<section class="stone intro">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">{t.catalog} · Macael</span>
+      <h1>{t.catalogTitle}</h1>
+      <p>{t.catalogIntro}</p>
+    </div>
+    <a class="btn gold" href={pathFor(lang, "contact")}>
+      {t.samples}
+    </a>
+  </div>
+</section>
+<section class="wrap py-16">
+  <ul class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-5 lg:gap-x-6">
+    {samples.map(
+      ({ name, id, src }) =>
+        src && (
+          <li>
+            <a
+              class="sample"
+              href={contact(id)}
+              aria-label={history.ask + " · " + name}
+            >
+              <img src={src} width="600" height="600" alt="" />
+              <span>{name}</span>
+            </a>
+          </li>
+        ),
+    )}
+  </ul>
+</section>
+<section class="stone block-section">
+  <div class="wrap">
+    <h2 id="finishes">{t.finishes}</h2>
+    <div
+      class="overflow-x-auto mt-8"
+      role="region"
+      aria-labelledby="finishes"
+      tabindex="0"
+    >
+      <table>
+        <caption class="sr-only">{t.finishes}</caption>
+        <thead>
+          <tr>
+            {[t.finish, t.texture, t.use].map((s) => (
+              <th scope="col">{s}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {finishes[lang].map(([name, ...rest]) => (
+            <tr>
+              <th scope="row">{name}</th>
+              {rest.map((s) => (
+                <td>{s}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<style>
+  .sample {
+    display: grid;
+    gap: .875rem;
+    color: var(--color-primary);
+    text-align: center;
+    font: 600 clamp(1.15rem, 1.65vw, 1.55rem)/1.15 var(--font-serif);
+  }
+  .sample img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    height: auto;
+  }
+  .sample span {
+    justify-self: center;
+    background: linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;
+    padding-bottom: 4px;
+    transition: background-size .35s ease;
+  }
+  .sample:is(:hover,:focus-visible) span {background-size:100% 1px}
+</style>
+

@@ -1,0 +1,21 @@
+---
+import { messages } from "../i18n/messages";
+import type { Locale } from "../i18n/site";
+import Gallery from "../components/Gallery.astro";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = messages[lang];
+---
+
+<section class="stone intro">
+  <div class="wrap">
+    <span class="eyebrow">{t.projects}</span>
+    <h1>{t.work}</h1>
+    <p>{t.workIntro}</p>
+  </div>
+</section>
+<section class="wrap block-section">
+  <Gallery {lang} />
+</section>

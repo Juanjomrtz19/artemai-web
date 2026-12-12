@@ -1,0 +1,69 @@
+---
+import { messages } from "../i18n/messages";
+import { pathFor, type Locale } from "../i18n/site";
+import Cards from "../components/Cards.astro";
+import Gallery from "../components/Gallery.astro";
+import { archive } from "../data/archive";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = messages[lang];
+const history = archive[lang];
+---
+
+<section class="hero">
+  <img
+    class="hero-photo"
+    src="/proyectos/chimenea-hd.webp"
+    width="1536"
+    height="1024"
+    alt=""
+    fetchpriority="high"
+  />
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">{t.place}</span>
+      <h1>{t.headline}</h1>
+      <p>{t.intro}</p>
+      <div class="actions">
+        <a class="btn arrow" href={pathFor(lang, "materials")}>
+          {t.explore}
+        </a>
+        <a class="link arrow" href={pathFor(lang, "projects")}>
+          {t.view}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="wrap block-section">
+  <div class="split">
+    <h2>{t.selection}</h2>
+    <a class="link arrow" href={pathFor(lang, "materials")}>
+      {t.allMaterials}
+    </a>
+  </div>
+  <Cards {lang} featured />
+</section>
+<section class="wrap duo border-t border-line py-16">
+  <div>
+    <span class="eyebrow">{history.heritage}</span>
+    <h2 class="mt-4">{history.heading}</h2>
+  </div>
+  <div>
+    <p class="mt-0">{history.story}</p>
+    <p>{history.process}</p>
+  </div>
+</section>
+<section class="stone block-section">
+  <div class="wrap">
+    <div class="split">
+      <h2>{t.work}</h2>
+      <a class="link arrow" href={pathFor(lang, "projects")}>
+        {t.back}
+      </a>
+    </div>
+    <Gallery {lang} featured />
+  </div>
+</section>

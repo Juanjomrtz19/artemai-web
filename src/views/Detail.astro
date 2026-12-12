@@ -1,0 +1,55 @@
+---
+import { messages } from "../i18n/messages";
+import { pathFor, type Locale } from "../i18n/site";
+import type { Project } from "../data/projects";
+import Media from "../components/Media.astro";
+interface Props {
+  lang: Locale;
+  project: Project;
+}
+const { lang, project } = Astro.props;
+const t = messages[lang],
+  p = project[lang];
+---
+
+<article class="wrap block-section">
+  <a class="link" href={pathFor(lang, "projects")}>
+    ← {t.back}
+  </a>
+  <div class="duo mt-8">
+    <div>
+      <span class="eyebrow">{p.type}</span>
+      <h1>{p.title}</h1>
+      <p>{p.intro}</p>
+      {project.material && <p class="label">{project.material}</p>}
+    </div>
+    {project.photo ? (
+      <img
+        width="716"
+        height="535"
+        class="w-full"
+        src={"/proyectos/" + project.photo + ".webp"}
+        alt={p.title}
+      />
+    ) : (
+      <Media {lang} />
+    )}
+  </div>
+  <div class="mt-12 max-w-2xl">
+    <h2>{t.piece}</h2>
+    <p>{p.body}</p>
+    {project.photo === "yacusi" && (
+      <img
+        class="mt-6 w-full"
+        src="/proyectos/losas2.webp"
+        alt={project.material ?? p.title}
+        loading="lazy"
+        width="716"
+        height="535"
+      />
+    )}
+    <a class="link arrow mt-5" href={pathFor(lang, "materials")}>
+      {t.explore}
+    </a>
+  </div>
+</article>

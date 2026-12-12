@@ -1,0 +1,48 @@
+---
+import {
+  languages,
+  pages,
+  pathFor,
+  type Page,
+  type Locale,
+} from "../../i18n/site";
+import { projects, type Project } from "../../data/projects";
+import Layout from "../../layouts/BaseLayout.astro";
+import Home from "../../views/Home.astro";
+import Materials from "../../views/Materials.astro";
+import Projects from "../../views/Projects.astro";
+import Contact from "../../views/Contact.astro";
+import Detail from "../../views/Detail.astro";
+export function getStaticPaths() {
+  return languages.flatMap((lang) => {
+    function route(page: Page, project?: Project) {
+      const slug =
+        pathFor(lang, page, project?.[lang].slug)
+          .split("/")
+          .slice(2, -1)
+          .join("/") || undefined;
+      return { params: { lang, slug }, props: { lang, page, project } };
+    }
+    return [
+      ...pages.map((page) => route(page)),
+      ...projects.map((p) => route("projects", p)),
+    ];
+  });
+}
+interface Props {
+  lang: Locale;
+  page: Page;
+  project?: Project;
+}
+const { lang, page, project } = Astro.props;
+const View = {
+  home: Home,
+  materials: Materials,
+  projects: Projects,
+  contact: Contact,
+}[page];
+---
+
+<Layout {...Astro.props}>
+  {project ? <Detail {lang} {project} /> : <View {lang} />}
+</Layout>

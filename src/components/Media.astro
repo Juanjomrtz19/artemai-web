@@ -1,0 +1,24 @@
+---
+import { messages } from "../i18n/messages";
+import type { Locale } from "../i18n/site";
+interface Props {
+  lang: Locale;
+}
+---
+
+<div class="media" role="img" aria-label={messages[Astro.props.lang].pending}>
+  <svg
+    width="48"
+    height="48"
+    viewBox="0 0 48 48"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="5" y="7" width="38" height="34" rx="3" />
+    <circle cx="17" cy="18" r="4" />
+    <path d="m5 35 10-9 7 6 10-12 11 12" />
+  </svg>
+</div>

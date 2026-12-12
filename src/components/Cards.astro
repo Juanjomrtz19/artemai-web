@@ -1,0 +1,138 @@
+---
+import { messages } from "../i18n/messages";
+import { pathFor, type Locale } from "../i18n/site";
+import { stones, finishes } from "../data/materials";
+import { samples } from "../data/archive";
+import Media from "./Media.astro";
+interface Props {
+  lang: Locale;
+  featured?: boolean;
+}
+const { lang, featured } = Astro.props;
+const t = messages[lang];
+const groups = ["all", "macael", "natural", "artificial"] as const;
+---
+
+{!featured && (
+  <div class="filters" hidden>
+    <div role="group" aria-label={t.materials}>
+      {groups.map((group) => (
+        <button
+          type="button"
+          data-filter={group}
+          aria-pressed={group === "all"}
+        >
+          {t[group]}
+        </button>
+      ))}
+    </div>
+    <span role="status" data-one={t.one} data-many={t.many}></span>
+  </div>
+)}
+<div class="cards">
+  {stones.slice(0, featured ? 3 : stones.length).map((s) => {
+    const name = typeof s.name === "string" ? s.name : s.name[lang];
+    const finish = s.finishes.map((f) => finishes[lang][f][0]).join(" · ");
+    const sample = samples.find((s) => s.name === name);
+    const thickness = s.mm.join(" / ") + " mm";
+    return (
+      <article class="card" data-group={s.group}>
+        {featured && <Media {lang} />}
+        <div class="pad">
+          <span class="label">{t[s.group]}</span>
+          <h3>{name}</h3>
+          <p>{s[lang]}</p>
+          <div class="badges">
+            <span>{thickness}</span>
+            <span>{finish.split(" · ").slice(0, 2).join(" · ")}</span>
+          </div>
+        </div>
+        <details class="spec">
+          <summary class="cardfoot arrow" aria-label={t.details + " · " + name}>
+            {t.details}
+          </summary>
+          <div class="pad">
+            <span class="label">{t[s.group]}</span>
+            <h3>{name}</h3>
+            <p>{s[lang]}</p>
+            {sample?.src && (
+              <img
+                class="mt-4"
+                src={sample.src}
+                width="100"
+                height="100"
+                alt={name}
+              />
+            )}
+            <dl class="stone my-5 p-4">
+              <dt>{t.thick}</dt>
+              <dd>{thickness}</dd>
+              <dt>{t.finishes}</dt>
+              <dd>{finish}</dd>
+            </dl>
+            <small>{t.preview}</small>
+            <div class="actions">
+              <a class="btn" href={pathFor(lang, "contact")}>
+                {t.quote}
+              </a>
+              <button hidden class="link">
+                {t.close}
+              </button>
+            </div>
+          </div>
+        </details>
+      </article>
+    );
+  })}
+</div>
+<script>
+  const filters = document.querySelector<HTMLElement>(".filters");
+  if (filters) {
+    const buttons = filters.querySelectorAll("button");
+    const count = filters.querySelector<HTMLElement>("[role=status]")!;
+    const cards = document.querySelectorAll<HTMLElement>("[data-group]");
+    function select(group: string) {
+      let n = 0;
+      for (const button of buttons)
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.filter === group),
+        );
+      for (const card of cards) {
+        card.hidden = group !== "all" && card.dataset.group !== group;
+        if (!card.hidden) n++;
+      }
+      count.textContent =
+        n + " " + (n === 1 ? count.dataset.one : count.dataset.many);
+    }
+    filters.hidden = false;
+    buttons.forEach((b) => (b.onclick = () => select(b.dataset.filter!)));
+    select("all");
+  }
+  if (typeof HTMLDialogElement !== "undefined") {
+    document
+      .querySelectorAll<HTMLDetailsElement>(".spec")
+      .forEach((spec, i) => {
+        const summary = spec.querySelector("summary")!;
+        const dialog = document.createElement("dialog");
+        const content = spec.querySelector("div")!;
+        const heading = content.querySelector("h3")!;
+        heading.id = "spec-" + i;
+        dialog.setAttribute("aria-labelledby", heading.id);
+        const close = content.querySelector("button")!;
+        close.hidden = false;
+        close.autofocus = true;
+        close.onclick = () => dialog.close();
+        dialog.append(content);
+        document.body.append(dialog);
+        const trigger = document.createElement("button");
+        trigger.className = summary.className;
+        trigger.textContent = summary.textContent;
+        trigger.setAttribute("aria-label", summary.getAttribute("aria-label")!);
+        trigger.setAttribute("aria-haspopup", "dialog");
+        trigger.onclick = () => dialog.showModal();
+        spec.replaceWith(trigger);
+      });
+  }
+</script>
+

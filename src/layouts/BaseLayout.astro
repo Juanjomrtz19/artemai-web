@@ -1,0 +1,234 @@
+---
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../styles/global.css";
+import {
+  company,
+  pages,
+  languages,
+  locales,
+  pathFor,
+  tel,
+  type Locale,
+  type Page,
+} from "../i18n/site";
+import { messages } from "../i18n/messages";
+import type { Project } from "../data/projects";
+interface Props {
+  lang: Locale;
+  page: Page;
+  project?: Project;
+}
+const { lang, page, project } = Astro.props;
+const t = messages[lang];
+const here = (l: Locale) => pathFor(l, page, project?.[l].slug);
+const contact = pathFor(lang, "contact");
+const title =
+  project?.[lang].title ??
+  {
+    home: t.headline,
+    materials: t.catalog,
+    projects: t.work,
+    contact: t.contact,
+  }[page];
+const desc =
+  project?.[lang].intro ??
+  {
+    home: t.intro,
+    materials: t.catalogIntro,
+    projects: t.workIntro,
+    contact: t.contactIntro,
+  }[page];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {company.name}</title>
+    <meta name="description" content={desc} />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    {(!Astro.site || project) && <meta name="robots" content="noindex" />}
+    {Astro.site && (
+      <>
+        <link rel="canonical" href={new URL(here(lang), Astro.site)} />
+        {languages.map((l) => (
+          <link
+            rel="alternate"
+            hreflang={l}
+            href={new URL(here(l), Astro.site)}
+          />
+        ))}
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL(here("es"), Astro.site)}
+        />
+      </>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {t.skip}
+    </a>
+    <header class="top">
+      <div class="wrap bar">
+        <a href={pathFor(lang, "home")}>
+          <img width="120" height="48" src="/artemai.png" alt={company.name} />
+        </a>
+        <nav class="desktop" aria-label={t.nav}>
+          {pages.map((p) => (
+            <a
+              aria-current={page === p ? "page" : undefined}
+              href={pathFor(lang, p)}
+            >
+              {t[p]}
+            </a>
+          ))}
+        </nav>
+        <div class="actions">
+          <details class="language">
+            <summary aria-label={t.language + " · " + locales[lang]}>
+              <img src={`/flags/${lang}.svg`} alt="" width="24" height="16" />
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="m3 6 5 5 5-5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </summary>
+            <div>
+              {languages.map((l) => (
+                <a
+                  lang={l}
+                  hreflang={l}
+                  aria-current={l === lang ? "true" : undefined}
+                  href={here(l)}
+                >
+                  <img src={`/flags/${l}.svg`} alt="" width="24" height="16" />
+                  {locales[l]}
+                </a>
+              ))}
+            </div>
+          </details>
+          <a class="btn quote" href={contact}>
+            {t.quote}
+          </a>
+          <details class="mobile">
+            <summary aria-label={t.menu}>
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path d="M2 5h20M2 12h20M2 19h20" />
+              </svg>
+            </summary>
+            <div class="mobile-panel">
+              <nav aria-label={t.nav}>
+                {pages.map((p) => (
+                  <a
+                    aria-current={page === p ? "page" : undefined}
+                    href={pathFor(lang, p)}
+                  >
+                    {t[p]}
+                  </a>
+                ))}
+                <a class="btn" href={contact}>
+                  {t.quote}
+                </a>
+              </nav>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    {page !== "contact" && (
+      <section class="band">
+        <div class="wrap split">
+          <div>
+            <h2>{t.talk}</h2>
+            <p>{t.help}</p>
+          </div>
+          <div class="actions">
+            <a class="btn gold" href={contact}>
+              {t.quote}
+            </a>
+            <a class="btn outline" href={tel(company.phones[0])}>
+              {company.phones[0]}
+            </a>
+          </div>
+        </div>
+      </section>
+    )}
+    <footer>
+      <div class="wrap">
+        <div class="footgrid">
+          <div>
+            <h3>{company.name}</h3>
+            <p>{t.intro}</p>
+          </div>
+          <div>
+            <strong>{t.nav}</strong>
+            {pages.map((p) => (
+              <a href={pathFor(lang, p)}>{t[p]}</a>
+            ))}
+          </div>
+          <div>
+            <strong>{t.contact}</strong>
+            <p>{company.address}</p>
+            {company.phones.map((p) => (
+              <a href={tel(p)}>+34 {p}</a>
+            ))}
+          </div>
+        </div>
+        <div class="copyright">
+          © {new Date().getFullYear()} {company.name}
+        </div>
+      </div>
+    </footer>
+    <script>
+      const menus = document.querySelectorAll("header.top details");
+      function closeMenus(target: EventTarget | null) {
+        for (const el of menus)
+          if (
+            el instanceof HTMLDetailsElement &&
+            el.open &&
+            !(target instanceof Node && el.contains(target))
+          )
+            el.open = false;
+      }
+      document.addEventListener("click", (e) => closeMenus(e.target));
+      document.addEventListener("focusin", (e) => closeMenus(e.target));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const menu = document.querySelector<HTMLDetailsElement>(
+            "header.top details[open]",
+          );
+          if (menu) {
+            menu.open = false;
+            menu.querySelector("summary")?.focus();
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
+

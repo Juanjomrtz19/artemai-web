@@ -33,6 +33,28 @@ test("La raíz lleva a la portada en español", async ({ page }) => {
   await expect(page).toHaveURL(/\/es\/$/);
 });
 
+test("Robots y sitemap de páginas públicas", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  const site = process.env.SITE_URL;
+  if (!site) {
+    expect(await robots.text()).not.toContain("Sitemap:");
+    return;
+  }
+  expect(await robots.text()).toContain(
+    "Sitemap: " + new URL("/sitemap-index.xml", site),
+  );
+  const index = await request.get("/sitemap-index.xml");
+  expect(await index.text()).toContain(new URL("/sitemap-0.xml", site).href);
+  const xml = await (await request.get("/sitemap-0.xml")).text();
+  const urls = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1]);
+  expect(urls.sort()).toEqual(
+    languages
+      .flatMap((l) => pages.map((p) => new URL(pathFor(l, p), site).href))
+      .sort(),
+  );
+});
+
 for (const lang of languages) {
   test("Enlaces y versiones de idioma · " + lang, async ({ page }) => {
     const assets = new Set<string>();
@@ -42,6 +64,17 @@ for (const lang of languages) {
       expect(response?.status(), path).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.locator("h1")).toHaveCount(1);
+      const site = process.env.SITE_URL;
+      const isPublic = pages.some((p) => pathFor(lang, p) === path);
+      await expect(
+        page.locator('meta[name="robots"][content="noindex"]'),
+      ).toHaveCount(site && isPublic ? 0 : 1);
+      if (site) {
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          new URL(path, site).href,
+        );
+      }
       for (const target of languages) {
         await expect(
           page.locator('.language a[lang="' + target + '"]'),

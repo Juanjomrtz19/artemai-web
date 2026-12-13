@@ -46,7 +46,31 @@ const desc =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · {company.name}</title>
+    <title>{page === "home" ? `${company.name} · ${title}` : `${title} · ${company.name}`}</title>
+    {Astro.site && page === "home" && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": new URL("/#organization", Astro.site),
+              name: company.name,
+              url: Astro.site,
+              logo: new URL("/artemai.png", Astro.site),
+            },
+            {
+              "@type": "WebSite",
+              name: "Artemai de la Piedra",
+              url: Astro.site,
+              publisher: { "@id": new URL("/#organization", Astro.site) },
+            },
+          ],
+        }).replace(/</g, "\\u003c")}
+      />
+    )}
     <meta name="description" content={desc} />
     <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64" />
     <link

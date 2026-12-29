@@ -1,0 +1,15 @@
+{
+  "name": "artemai-web",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci --include=dev",
+    "build": "npm run check && npm run build",
+    "output_directory": "dist"
+  },
+  "routes": {
+    "/": { "to": "/es/", "status": 301 }
+  }
+}

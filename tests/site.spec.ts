@@ -22,8 +22,16 @@ test("Traducciones completas y rutas únicas", () => {
       expect(Object.keys(dictionary[lang]).sort()).toEqual(
         Object.keys(dictionary.es).sort(),
       );
-      for (const value of Object.values(dictionary[lang]))
-        expect(value.trim()).toBeTruthy();
+      for (const value of Object.values(dictionary[lang])) {
+        if (typeof value === "string") expect(value.trim()).toBeTruthy();
+        else {
+          expect(Object.keys(value).sort()).toEqual(
+            Object.keys(messages.es.form).sort(),
+          );
+          for (const text of Object.values(value))
+            expect(text.trim()).toBeTruthy();
+        }
+      }
     }
   }
 });
@@ -33,7 +41,48 @@ test("La raíz lleva a la portada en español", async ({ page }) => {
   await expect(page).toHaveURL(/\/es\/$/);
 });
 
+test("Robots y sitemap de páginas públicas", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  const site = process.env.SITE_URL;
+  if (!site) {
+    expect(await robots.text()).not.toContain("Sitemap:");
+    return;
+  }
+  expect(await robots.text()).toContain(
+    "Sitemap: " + new URL("/sitemap-index.xml", site),
+  );
+  const index = await request.get("/sitemap-index.xml");
+  expect(await index.text()).toContain(new URL("/sitemap-0.xml", site).href);
+  const xml = await (await request.get("/sitemap-0.xml")).text();
+  const urls = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1]);
+  expect(urls.sort()).toEqual(
+    languages
+      .flatMap((l) => pages.map((p) => new URL(pathFor(l, p), site).href))
+      .sort(),
+  );
+});
+
 for (const lang of languages) {
+  test("Revisión local de consulta · " + lang, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page.goto(pathFor(lang, "contact") + "?material=negro-marquina");
+    const form = page.locator("#enquiry");
+    await expect(form.locator("select")).toHaveValue("negro-marquina");
+    await form.locator("button").click();
+    await expect(page.locator("#review")).toBeHidden();
+    await form.locator('[name="name"]').fill("Ana López");
+    await form.locator('[name="email"]').fill("ana@example.org");
+    await form.locator("textarea").fill("Una mesa de 2 m");
+    await form.locator("button").click();
+    await expect(page.locator("#review")).toContainText("Negro Marquina");
+    await expect(page.locator("#review")).toContainText("Ana López");
+    await page.keyboard.press("Escape");
+    await expect(form.locator("textarea")).toHaveValue("Una mesa de 2 m");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+  });
   test("Enlaces y versiones de idioma · " + lang, async ({ page }) => {
     const assets = new Set<string>();
     for (const route of routes) {
@@ -42,6 +91,17 @@ for (const lang of languages) {
       expect(response?.status(), path).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.locator("h1")).toHaveCount(1);
+      const site = process.env.SITE_URL;
+      const isPublic = pages.some((p) => pathFor(lang, p) === path);
+      await expect(
+        page.locator('meta[name="robots"][content="noindex"]'),
+      ).toHaveCount(site && isPublic ? 0 : 1);
+      if (site) {
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          new URL(path, site).href,
+        );
+      }
       for (const target of languages) {
         await expect(
           page.locator('.language a[lang="' + target + '"]'),

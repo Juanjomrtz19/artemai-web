@@ -1,0 +1,59 @@
+---
+import { ClientRouter } from "astro:transitions";
+---
+
+<ClientRouter fallback="swap" />
+
+<script>
+  // Only the selected photograph floats above the fading page.
+  function selectPhoto(doc: Document, path: string) {
+    for (const photo of doc.querySelectorAll<HTMLImageElement>(
+      "img[data-project-path]",
+    )) {
+      photo.toggleAttribute("data-shared", photo.dataset.projectPath === path);
+      if (photo.hasAttribute("data-shared")) photo.loading = "eager";
+    }
+  }
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    selectPhoto(document, event.to.pathname);
+  });
+  document.addEventListener("astro:before-swap", (event) => {
+    selectPhoto(event.newDocument, event.from.pathname);
+    if (event.navigationType !== "traverse") {
+      document.addEventListener(
+        "astro:after-swap",
+        () => {
+          document
+            .querySelector("img[data-shared]")
+            ?.closest("article")
+            ?.scrollIntoView({ block: "center", behavior: "instant" });
+        },
+        { once: true },
+      );
+    }
+  });
+</script>
+
+<style is:global>
+  img[data-shared] {
+    view-transition-name: project-photo;
+  }
+  ::view-transition-group(project-photo) {
+    animation-duration: 600ms;
+    animation-timing-function: cubic-bezier(0.22, 0.68, 0.26, 1);
+  }
+  ::view-transition-old(project-photo),
+  ::view-transition-new(project-photo) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 600ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+</style>

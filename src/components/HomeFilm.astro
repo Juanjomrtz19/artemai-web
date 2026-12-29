@@ -1,0 +1,159 @@
+---
+import { messages } from "../i18n/messages";
+import type { Locale } from "../i18n/site";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = messages[lang];
+const id = "AzRFD4ymIBo";
+const url = "https://www.youtube.com/watch?v=" + id;
+---
+
+<section class="wrap block-section" aria-labelledby="film-title">
+  <a class="film" href={url}>
+    <span class="film-background">
+      <img src="/materiales/negro-marquina.webp" alt="" loading="lazy" />
+    </span>
+    <div class="relative">
+      <span class="caption">{t.filmLabel}</span>
+      <h2 id="film-title">{t.filmTitle}</h2>
+    </div>
+    <span class="relative flex items-center gap-4 font-semibold text-sm">
+      <svg aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+        <circle cx="32" cy="32" r="31" fill="none" stroke="currentColor" />
+        <path d="M27 22L43 32L27 42Z" fill="currentColor" />
+      </svg>
+      {t.playFilm}
+    </span>
+  </a>
+  <dialog id="film-player" aria-label={t.filmTitle}>
+    <div class="flex items-center justify-between px-4 text-sm">
+      <a href={url} class="underline underline-offset-4">
+        YouTube ↗
+      </a>
+      <form method="dialog">
+        <button class="min-h-12">{t.close} ×</button>
+      </form>
+    </div>
+    <iframe
+      title={t.filmTitle}
+      data-url={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&hl=${lang}`}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
+  </dialog>
+</section>
+<script>
+  const player = document.querySelector<HTMLDialogElement>("#film-player");
+  const frame = player?.querySelector("iframe");
+  const trigger = document.querySelector<HTMLAnchorElement>("a.film");
+  if (player?.showModal && frame && trigger) {
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      player.showModal();
+      frame.src = frame.dataset.url!;
+    });
+    player.addEventListener("close", () => frame.removeAttribute("src"));
+  }
+</script>
+<style>
+  .film {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2.5rem;
+    padding: clamp(3rem, 8vw, 7.5rem) clamp(1.5rem, 6vw, 6rem);
+    background: var(--color-dark);
+    color: var(--color-paper);
+  }
+  .film-background {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    z-index: -1;
+  }
+  .film img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.46;
+  }
+  .caption {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .caption::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .film h2 {
+    color: inherit;
+    font-size: clamp(2.5rem, 5vw, 4.75rem);
+    line-height: 1.04;
+    max-width: 15ch;
+    text-wrap: balance;
+    margin-top: 1.25rem;
+  }
+  .film svg {
+    color: var(--color-gold);
+  }
+  @media (min-width: 56rem) {
+    .film {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .film span:last-child {
+      flex-shrink: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .film img {
+      transition: transform 1.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .film svg {
+      transition: transform 0.35s ease-out;
+    }
+    .film:is(:hover, :focus-visible) img {
+      transform: scale(1.045);
+    }
+    .film:is(:hover, :focus-visible) svg {
+      transform: scale(1.09);
+    }
+  }
+  #film-player {
+    width: min(94vw, 72rem, calc((90dvh - 3rem) * 16 / 9));
+    padding: 0;
+    border: 0;
+    background: var(--color-dark);
+    color: var(--color-paper);
+  }
+  #film-player :focus-visible {
+    outline-color: var(--color-gold);
+    outline-offset: -2px;
+  }
+  #film-player iframe {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: black;
+  }
+  #film-player::backdrop {
+    background: rgb(4 14 11 / 0.9);
+  }
+</style>

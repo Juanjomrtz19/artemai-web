@@ -1,0 +1,211 @@
+---
+import { samples } from "../data/archive";
+import { messages } from "../i18n/messages";
+import type { Locale } from "../i18n/site";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = messages[lang].form;
+---
+
+<form id="enquiry" method="dialog" aria-labelledby="enquiry-title">
+  <h2 id="enquiry-title">{t.title}</h2>
+  <div class="grid gap-6 sm:grid-cols-2">
+    <label>
+      {t.name}
+      <input
+        name="name"
+        autocomplete="name"
+        required
+        pattern=".*\S.*"
+        maxlength="120"
+      />
+    </label>
+    <label>
+      {t.email}
+      <input
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="254"
+      />
+    </label>
+    <label>
+      {t.phone}
+      <input name="phone" type="tel" autocomplete="tel" maxlength="32" />
+    </label>
+    <label>
+      {t.material}
+      <select name="material">
+        <option value="">{t.undecided}</option>
+        {samples.map((s) => (
+          <option value={s.id}>{s.name}</option>
+        ))}
+      </select>
+    </label>
+  </div>
+  <fieldset>
+    <legend>{t.subject}</legend>
+    <div class="flex flex-wrap gap-x-6 gap-y-2">
+      {(["estimate", "samples", "information"] as const).map((key) => (
+        <label class="choice">
+          <input
+            type="radio"
+            name="subject"
+            value={key}
+            checked={key === "estimate"}
+          />
+          {t[key]}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div>
+    <label for="message">{t.message}</label>
+    <p id="message-hint">{t.hint}</p>
+    <textarea
+      id="message"
+      name="message"
+      rows="5"
+      required
+      maxlength="4000"
+      aria-describedby="message-hint"
+    ></textarea>
+  </div>
+  <div class="flex flex-wrap items-center gap-5">
+    <button hidden class="btn arrow" type="submit" aria-haspopup="dialog">
+      {t.review}
+    </button>
+    <p class="notice">{t.notice}</p>
+  </div>
+</form>
+<dialog id="review" aria-labelledby="review-title">
+  <h2 id="review-title">{t.preview}</h2>
+  <p class="notice">{t.notice}</p>
+  <dl>
+    {(
+      ["name", "email", "phone", "material", "subject", "message"] as const
+    ).map((key) => (
+      <div>
+        <dt>{t[key]}</dt>
+        <dd data-field={key}></dd>
+      </div>
+    ))}
+  </dl>
+  <form method="dialog">
+    <button class="btn">{t.edit}</button>
+  </form>
+</dialog>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#enquiry")!;
+  const dialog = document.querySelector<HTMLDialogElement>("#review")!;
+  const material = form.querySelector("select")!;
+  const id = new URLSearchParams(location.search).get("material");
+  if (
+    id &&
+    Array.from(material.options).some((option) => option.value === id)
+  ) {
+    material.value = id;
+    document
+      .querySelectorAll<HTMLAnchorElement>(".language a")
+      .forEach((link) => (link.search = "?material=" + id));
+  }
+  const message = form.querySelector("textarea")!;
+  message.addEventListener("input", () => {
+    if (!message.value.trim()) message.value = "";
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const values = new FormData(form);
+    for (const field of dialog.querySelectorAll<HTMLElement>("[data-field]")) {
+      const key = field.dataset.field!;
+      const value =
+        key === "material"
+          ? material.selectedOptions[0].text
+          : key === "subject"
+            ? form.querySelector("input:checked")?.parentElement?.textContent
+            : values.get(key);
+      field.textContent = String(value ?? "").trim() || "—";
+    }
+    dialog.showModal();
+  });
+  form.querySelector("button")!.hidden = false;
+</script>
+<style>
+  #enquiry {
+    display: grid;
+    min-width: 0;
+    gap: 1.75rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 2rem;
+  }
+  label,
+  legend,
+  dt {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--color-primary);
+  }
+  label,
+  fieldset {
+    min-width: 0;
+  }
+  input:not([type="radio"]),
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+    min-height: 48px;
+    border: 1px solid #798b81;
+    border-radius: 2px;
+    background: white;
+    color: var(--color-ink);
+    font: 400 1rem/1.5 var(--font-sans);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    min-height: 44px;
+    font-weight: 400;
+  }
+  input[type="radio"] {
+    accent-color: var(--color-primary);
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  #message-hint,
+  .notice {
+    margin: 0;
+    font: 400 0.85rem/1.6 var(--font-sans);
+  }
+  .notice {
+    flex: 1 1 15rem;
+  }
+  #review {
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+  }
+  #review .notice {
+    margin-top: 1rem;
+  }
+  dl {
+    margin-block: 1.5rem;
+  }
+  dl div {
+    padding-block: 0.65rem;
+    border-top: 1px solid var(--color-line);
+  }
+  dd {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>

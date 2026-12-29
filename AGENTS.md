@@ -4,7 +4,7 @@ Lee [design.md](./design.md) antes de modificar la interfaz. Allí se especifica
 
 ## Alcance
 
-Cuatro páginas en español, inglés y francés. El HTML de Stitch representa Materiales. Para las demás páginas reutiliza el sistema visual y ajusta la composición cuando se reciban sus diseños. Excluye del menú Servicios y Sobre nosotros. Cada proyecto tiene una página propia con slug localizado bajo Proyectos. Las fichas de materiales usan diálogo. No generes blog ni enlaces legales ficticios. Verifica textos comerciales, contactos, permisos de imágenes y datos técnicos antes de publicarlos.
+Cuatro páginas en español, inglés y francés. El HTML de Stitch representa Materiales. Para las demás páginas reutiliza el sistema visual y ajusta la composición cuando se reciban sus diseños. Excluye del menú Servicios y Sobre nosotros. Solo se publican proyectos con fotografía. ProjectRouter limita ClientRouter a Proyectos y sus fichas. Mantén el nombre project-photo compartido y prueba el retorno por enlace e historial. Gallery usa el campo photo para la composición de escritorio en Proyectos y conserva las tarjetas en Inicio y móvil. Cada proyecto tiene una página propia con slug localizado bajo Proyectos. Las fichas de materiales usan diálogo. En Inicio, HomeFilm carga YouTube solo al reproducir y detiene el vídeo al cerrar. ContactForm solo permite revisar la consulta localmente. Mantén el aviso hasta conectar un servicio de envío. No generes blog ni enlaces legales ficticios. Verifica textos comerciales, contactos, permisos de imágenes y datos técnicos antes de publicarlos.
 
 ## Arquitectura multilingüe propuesta
 

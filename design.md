@@ -95,9 +95,9 @@ Orden de lectura del catálogo entre Header y Footer.
 
 | Página | Composición inicial | Límite |
 | --- | --- | --- |
-| Inicio | Presentación editorial con fotografía de piedra, selección de MaterialCard, proyectos destacados y ContactBand. | Seleccionar por id desde los mismos datos del catálogo. Evitar duplicar fichas o introducir carruseles automáticos. |
-| Proyectos | PageIntro y galería de ProjectCard con imagen de obra, título, material y ubicación si está confirmada. | Reutilizar rejilla y jerarquía. Enlazar a Detail con título, categoría, material, espacio para imagen, desarrollo, retorno al listado y contacto. Mantener el proyecto al cambiar de idioma. |
-| Contacto | PageIntro y datos verificados de ubicación, teléfono y correo. Enlaces directos y contexto de la solicitud si procede. | Formulario pendiente de definir. Si se incorpora, usar etiquetas visibles, autocompletado, errores asociados a campos, resumen enfocable y confirmación accesible. |
+| Inicio | Fotografía principal, vídeo sobre Negro Marquina con control dorado, historia, proyectos y ContactBand. | Abrir en diálogo 16:9 al activar. Mantener el enlace a YouTube sin JavaScript. |
+| Proyectos | PageIntro y galería de ProjectCard con imagen de obra, título, material y ubicación si está confirmada. | Desde 1024 px con ratón, combinar piezas de 2×2, 1×1 y 2×1. Mostrar texto sobre negro translúcido con hover o foco. Publicar únicamente obras con fotografía. Animar solo la foto elegida entre galería y ficha durante 600 ms en ambos sentidos, sin animación con movimiento reducido. Mantener tarjetas en móvil, táctil e Inicio. Enlazar a Detail con título, categoría, material, espacio para imagen, desarrollo, retorno al listado y contacto. Mantener el proyecto al cambiar de idioma. |
+| Contacto | PageIntro y datos verificados de ubicación, teléfono y correo. Enlaces directos y contexto de la solicitud si procede. | Formulario con etiquetas visibles, validación nativa y revisión en diálogo. En móvil apilar los campos y mantener el teléfono disponible. |
 
 ## SEO y rendimiento
 

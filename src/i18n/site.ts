@@ -13,6 +13,10 @@ export const pathFor = (lang: Locale, page: Page, slug?: string) =>
   "/" + [lang, routes[page][lang], slug].filter(Boolean).join("/") + "/";
 export const company = {
   name: "Artemai de la Piedra S.L.",
+  social: {
+    Instagram: "",
+    Facebook: "",
+  },
   phones: ["950 128 894", "619 875 849"],
   address: "Pol. Ind. Rubira Sola, S/N, 04867 Macael, Almería",
 };

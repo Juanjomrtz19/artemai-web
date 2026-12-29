@@ -411,7 +411,8 @@ thead {
   isolation: isolate;
   display: grid;
   align-items: start;
-  padding-bottom: clamp(14rem, 55vw, 23rem);
+  --photo-height: clamp(14rem, 55vw, 23rem);
+  padding-bottom: var(--photo-height);
 }
 .hero .wrap {
   width: 100%;
@@ -424,14 +425,14 @@ thead {
   inset: auto 0 0 auto;
   z-index: -1;
   width: 100%;
-  height: 100%;
+  height: var(--photo-height);
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center top;
   mask-image: linear-gradient(
     to top,
     black 0,
     black clamp(8rem, 32vw, 13rem),
-    transparent clamp(14rem, 55vw, 23rem)
+    transparent var(--photo-height)
   );
 }
 @media (min-width: 768px) {
@@ -445,6 +446,8 @@ thead {
   }
   .hero-photo {
     width: 70%;
+    height: 100%;
+    object-position: center bottom;
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -564,8 +567,7 @@ footer {
   background: var(--color-dark);
   color: var(--color-paper);
 }
-.band h2,
-footer h3 {
+.band h2 {
   color: inherit;
 }
 .band p,
@@ -593,12 +595,69 @@ footer a {
 .copyright {
   padding: 24px 0;
 }
+footer .footer-logo {
+  width: fit-content;
+  padding: 12px 16px;
+  border-radius: 2px;
+  background: var(--color-paper);
+}
+.socials {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.socials > * {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(212 206 106 / 40%);
+  border-radius: 50%;
+  color: var(--color-gold);
+}
+.socials a:is(:hover, :focus-visible) {
+  color: var(--color-dark);
+  background: var(--color-gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .socials a {
+    transition:
+      color 300ms ease,
+      background-color 300ms ease;
+  }
+}
+.footer-map {
+  width: min(100%, 22rem);
+  min-width: 0;
+  border: 1px solid #5e7068;
+  align-self: start;
+  background: var(--color-primary);
+}
+.footer-map iframe {
+  display: block;
+  width: 100%;
+  filter: saturate(0.55);
+}
+.footer-map:is(:hover, :focus-within) iframe {
+  filter: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer-map iframe {
+    transition: filter 350ms ease;
+  }
+}
 @media (min-width: 640px) {
   .bar .quote {
     display: flex;
   }
   .footgrid {
-    grid-template-columns: 2fr 1fr 1.5fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .footgrid {
+    grid-template-columns: 1.4fr 0.7fr 1.15fr 1.35fr;
   }
 }
 @media (min-width: 1024px) {

@@ -2,6 +2,7 @@
 import "@fontsource-variable/cormorant-garamond";
 import "@fontsource-variable/plus-jakarta-sans";
 import "../styles/global.css";
+import ProjectRouter from "../components/ProjectRouter.astro";
 import {
   company,
   pages,
@@ -22,6 +23,7 @@ interface Props {
 const { lang, page, project } = Astro.props;
 const t = messages[lang];
 const here = (l: Locale) => pathFor(l, page, project?.[l].slug);
+const mapQuery = encodeURIComponent(`${company.name}, Macael, Almería`);
 const contact = pathFor(lang, "contact");
 const title =
   project?.[lang].title ??
@@ -45,6 +47,7 @@ const desc =
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
+    {page === "projects" && <ProjectRouter />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{page === "home" ? `${company.name} · ${title}` : `${title} · ${company.name}`}</title>
     {Astro.site && page === "home" && (
@@ -215,8 +218,61 @@ const desc =
       <div class="wrap">
         <div class="footgrid">
           <div>
-            <h3>{company.name}</h3>
+            <a class="footer-logo" href={pathFor(lang, "home")}>
+              <img
+                src="/artemai.png"
+                alt={company.name}
+                width="150"
+                height="60"
+              />
+            </a>
             <p>{t.intro}</p>
+            <div class="socials">
+              {Object.entries(company.social).map(([name, url]) => {
+                const Item = url ? "a" : "span";
+                return (
+                  <Item
+                    href={url || undefined}
+                    role={url ? undefined : "img"}
+                    aria-label={name}
+                  >
+                    <svg
+                      width="21"
+                      height="21"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      {name === "Instagram" ? (
+                        <>
+                          <rect
+                            x="2"
+                            y="2"
+                            width="20"
+                            height="20"
+                            rx="6"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="4.6"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
+                          <circle cx="18" cy="6" r="1.25" />
+                        </>
+                      ) : (
+                        <path d="M14 23V13.5h3.25l.5-3.75H14V7.36c0-1.09.3-1.83 1.87-1.83H18V2.18A26 26 0 0 0 14.9 2C11.8 2 9.7 3.9 9.7 7.4v2.35H6.5v3.75h3.2V23Z" />
+                      )}
+                    </svg>
+                  </Item>
+                );
+              })}
+            </div>
           </div>
           <div>
             <strong>{t.nav}</strong>
@@ -226,10 +282,27 @@ const desc =
           </div>
           <div>
             <strong>{t.contact}</strong>
-            <p>{company.address}</p>
+            <a
+              href={
+                "https://www.google.com/maps/search/?api=1&query=" + mapQuery
+              }
+            >
+              {company.address}
+            </a>
             {company.phones.map((p) => (
               <a href={tel(p)}>+34 {p}</a>
             ))}
+          </div>
+          <div class="footer-map">
+            <iframe
+              title={`Google Maps · ${t.address}`}
+              src={`https://www.google.com/maps?output=embed&hl=${lang}&z=14&q=${mapQuery}`}
+              loading="lazy"
+              width="320"
+              height="200"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
           </div>
         </div>
         <div class="copyright">
@@ -238,9 +311,8 @@ const desc =
       </div>
     </footer>
     <script>
-      const menus = document.querySelectorAll("header.top details");
       function closeMenus(target: EventTarget | null) {
-        for (const el of menus)
+        for (const el of document.querySelectorAll("header.top details"))
           if (
             el instanceof HTMLDetailsElement &&
             el.open &&
